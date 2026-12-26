@@ -1,0 +1,9 @@
+{
+  "name": "pixe-nythra-summon-saga",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "rojo serve default.project.json",
+    "build": "rojo build default.project.json --output PixeNythraSummonSaga.rbxlx"
+  }
+}

@@ -1,0 +1,22 @@
+# Roblox Studio local and backup files
+*.rbxl.lock
+*.rbxlx.lock
+*.rbxl.bak
+*.rbxlx.bak
+*.rbxl.autosave
+*.rbxlx.autosave
+
+# Rojo-generated build output
+PixeNythraRPG/PixeNythraSummonSaga.rbxlx
+
+# Editor and operating-system files
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Node package artifacts
+node_modules/
+npm-debug.log*
