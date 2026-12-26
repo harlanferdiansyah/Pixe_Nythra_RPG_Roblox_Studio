@@ -44,6 +44,19 @@ screenGui.IgnoreGuiInset = true
 screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 screenGui.Parent = player:WaitForChild("PlayerGui")
 
+local P = UI.Palette
+
+local backdrop = UI.newFrame(screenGui, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), P.Ink, 0)
+backdrop.Name = "PixelNightBackdrop"
+local backdropGradient = Instance.new("UIGradient")
+backdropGradient.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(19, 18, 39)),
+	ColorSequenceKeypoint.new(0.55, Color3.fromRGB(37, 30, 68)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(18, 27, 48)),
+})
+backdropGradient.Rotation = 90
+backdropGradient.Parent = backdrop
+
 -- ============ CLIENT HELPERS ============
 local function inTeam(uid)
 	for _, id in ipairs(state.Team or {}) do
@@ -90,21 +103,27 @@ local function setBusy(flag)
 end
 
 -- ============ TOP BAR ============
-local topBar = UI.newFrame(screenGui, UDim2.new(1, -16, 0, 58), UDim2.fromOffset(8, 8), Color3.fromRGB(22, 25, 42), 12)
-local titleText = UI.newText(topBar, gameConfig.GameName, UDim2.new(0.44, 0, 1, 0), UDim2.fromOffset(12, 0), Enum.Font.GothamBlack, 17, Color3.fromRGB(255, 215, 120))
-local statsLabel = UI.newText(topBar, "", UDim2.new(0.55, 0, 1, 0), UDim2.new(0.45, 0, 0, 0), Enum.Font.GothamBold, 12)
+local topBar = UI.newFrame(screenGui, UDim2.new(1, -16, 0, 62), UDim2.fromOffset(8, 8), P.PanelDeep, 5)
+UI.pixelStroke(topBar, P.Gold, 2)
+local crest = UI.newFrame(topBar, UDim2.fromOffset(40, 40), UDim2.fromOffset(10, 11), P.Gold, 4)
+UI.newFrame(crest, UDim2.fromOffset(22, 22), UDim2.fromOffset(9, 9), P.Ink, 2)
+local titleText = UI.newText(topBar, "NYTHRA\nCHRONICLES", UDim2.new(0.37, 0, 1, 0), UDim2.fromOffset(58, 0), Enum.Font.GothamBlack, 15, P.Gold)
+titleText.TextXAlignment = Enum.TextXAlignment.Left
+local statsLabel = UI.newText(topBar, "", UDim2.new(0.57, -10, 1, 0), UDim2.new(0.43, 0, 0, 0), Enum.Font.GothamBold, 12, P.Text)
 
 local function renderStats()
 	statsLabel.Text = statText()
 end
 
 -- ============ TAB SCAFFOLD ============
-local content = UI.newFrame(screenGui, UDim2.new(1, -16, 1, -128), UDim2.fromOffset(8, 76), Color3.fromRGB(18, 21, 36), 12)
+local content = UI.newFrame(screenGui, UDim2.new(1, -16, 1, -132), UDim2.fromOffset(8, 80), P.PanelDeep, 5)
+UI.pixelStroke(content, P.Line, 2)
 local panelsHost = UI.newFrame(content, UDim2.new(1, 0, 1, -46), UDim2.fromScale(0, 0), Color3.fromRGB(0, 0, 0), 0)
 panelsHost.BackgroundTransparency = 1
-statusLabel = UI.newText(content, "", UDim2.new(1, -16, 0, 32), UDim2.new(0, 8, 1, -40), Enum.Font.Gotham, 11, Color3.fromRGB(215, 220, 240))
+statusLabel = UI.newText(content, "", UDim2.new(1, -16, 0, 32), UDim2.new(0, 8, 1, -40), Enum.Font.GothamBold, 11, P.Muted)
 
-local tabsBar = UI.newFrame(screenGui, UDim2.new(1, -16, 0, 46), UDim2.new(0, 8, 1, -54), Color3.fromRGB(16, 18, 32), 10)
+local tabsBar = UI.newFrame(screenGui, UDim2.new(1, -16, 0, 48), UDim2.new(0, 8, 1, -56), P.PanelDeep, 5)
+UI.pixelStroke(tabsBar, P.Line, 2)
 
 local TAB_NAMES = { "SUMMON", "TIM", "HEROES", "ARENA" }
 local tabButtons = {}
@@ -124,15 +143,16 @@ end
 local function showTab(name)
 	for _, n in ipairs(TAB_NAMES) do
 		panels[n].Visible = (n == name)
-		tabButtons[n].BackgroundColor3 = (n == name) and Color3.fromRGB(75, 95, 175) or Color3.fromRGB(38, 42, 64)
+		tabButtons[n].BackgroundColor3 = (n == name) and P.Gold or P.Panel
+		tabButtons[n].TextColor3 = (n == name) and P.Ink or P.Text
 	end
 	renderStats()
 	if renderHandlers[name] then renderHandlers[name]() end
 end
 
 for i, name in ipairs(TAB_NAMES) do
-	local btn = UI.newTextButton(tabsBar, name, UDim2.new(0.25, -8, 1, -8), UDim2.new((i - 1) * 0.25, 4, 0, 5), Color3.fromRGB(38, 42, 64))
-	btn.TextSize = 15
+	local btn = UI.newTextButton(tabsBar, name, UDim2.new(0.25, -8, 1, -8), UDim2.new((i - 1) * 0.25, 4, 0, 5), P.Panel)
+	btn.TextSize = 12
 	btn.MouseButton1Click:Connect(function()
 		showTab(name)
 	end)
@@ -142,35 +162,41 @@ end
 -- ============ SUMMON TAB ============
 do
 	local panel = panels["SUMMON"]
-	UI.newText(panel, "SUMMON GACHA", UDim2.new(1, 0, 0, 34), UDim2.fromOffset(0, 8), Enum.Font.GothamBlack, 20, Color3.fromRGB(255, 215, 120))
+	UI.addPixelHeader(panel, "STARFORGE ALTAR", UDim2.new(1, -24, 0, 32), UDim2.fromOffset(12, 10), P.Gold)
+	local altar = UI.newFrame(panel, UDim2.new(1, -24, 0, 94), UDim2.fromOffset(12, 50), P.Ink, 4)
+	UI.pixelStroke(altar, Color3.fromRGB(151, 111, 255), 2)
+	local altarCore = UI.newFrame(altar, UDim2.fromOffset(52, 52), UDim2.new(0.5, -26, 0, 15), Color3.fromRGB(136, 91, 245), 4)
+	UI.pixelStroke(altarCore, P.Gold, 2)
+	UI.newFrame(altarCore, UDim2.fromOffset(20, 20), UDim2.fromOffset(16, 16), Color3.fromRGB(197, 239, 255), 2)
+	UI.newText(altar, "CALL HEROES FROM THE STARFORGE", UDim2.new(1, -16, 0, 18), UDim2.fromOffset(8, 68), Enum.Font.GothamBlack, 10, P.Muted)
 
 	-- Rates
-	local ratesBox = UI.newFrame(panel, UDim2.new(1, -24, 0, 140), UDim2.fromOffset(12, 46), Color3.fromRGB(26, 30, 48), 10)
-	UI.newText(ratesBox, "ODDS RARITY", UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 4), Enum.Font.GothamBold, 12, Color3.fromRGB(200, 205, 230))
+	local ratesBox = UI.newFrame(panel, UDim2.new(0.5, -16, 0, 140), UDim2.fromOffset(12, 154), P.Panel, 4)
+	UI.addPixelHeader(ratesBox, "SUMMON ODDS", UDim2.new(1, -12, 0, 23), UDim2.fromOffset(6, 6), P.Mint)
 	local rowY = 26
 	for _, r in ipairs(GameData.rarityChances()) do
-		UI.newFrame(ratesBox, UDim2.new(0, 12, 0, 12), UDim2.new(0, 14, 0, rowY + 1), r.Color, 6)
-		local label = UI.newText(ratesBox, r.Name .. "  —  " .. r.Percent .. "%", UDim2.new(1, -40, 0, 18), UDim2.new(0, 34, 0, rowY - 3), Enum.Font.GothamBold, 11, r.Color)
+		UI.newFrame(ratesBox, UDim2.new(0, 12, 0, 12), UDim2.new(0, 14, 0, rowY + 1), r.Color, 2)
+		local label = UI.newText(ratesBox, r.Name:upper() .. "  " .. r.Percent .. "%", UDim2.new(1, -40, 0, 18), UDim2.new(0, 34, 0, rowY - 3), Enum.Font.GothamBold, 10, r.Color)
 		label.TextXAlignment = Enum.TextXAlignment.Left
 		rowY += 20
 	end
 
 	-- Pity
-	local pityBox = UI.newFrame(panel, UDim2.new(1, -24, 0, 104), UDim2.fromOffset(12, 194), Color3.fromRGB(26, 30, 48), 10)
-	UI.newText(pityBox, "PITY (JAMINAN)", UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 4), Enum.Font.GothamBold, 12, Color3.fromRGB(200, 205, 230))
-	local epicBarBg = UI.newFrame(pityBox, UDim2.new(0.55, -20, 0, 14), UDim2.fromOffset(14, 32), Color3.fromRGB(50, 54, 80), 7)
+	local pityBox = UI.newFrame(panel, UDim2.new(0.5, -16, 0, 140), UDim2.new(0.5, 4, 0, 154), P.Panel, 4)
+	UI.addPixelHeader(pityBox, "STAR PITY", UDim2.new(1, -12, 0, 23), UDim2.fromOffset(6, 6), P.Gold)
+	local epicBarBg = UI.newFrame(pityBox, UDim2.new(1, -28, 0, 12), UDim2.fromOffset(14, 42), P.Ink, 2)
 	local epicBarFill = UI.newFrame(epicBarBg, UDim2.fromScale(0.1, 1), UDim2.fromScale(0, 0), Color3.fromRGB(190, 95, 255), 7)
-	local legBarBg = UI.newFrame(pityBox, UDim2.new(0.55, -20, 0, 14), UDim2.fromOffset(14, 58), Color3.fromRGB(50, 54, 80), 7)
+	local legBarBg = UI.newFrame(pityBox, UDim2.new(1, -28, 0, 12), UDim2.fromOffset(14, 86), P.Ink, 2)
 	local legBarFill = UI.newFrame(legBarBg, UDim2.fromScale(0.1, 1), UDim2.fromScale(0, 0), Color3.fromRGB(255, 195, 60), 7)
-	local epicCount = UI.newText(pityBox, "", UDim2.new(0.45, 0, 0, 18), UDim2.new(0.55, 0, 0, 30), Enum.Font.Gotham, 10, Color3.fromRGB(190, 95, 255))
-	local legCount = UI.newText(pityBox, "", UDim2.new(0.45, 0, 0, 18), UDim2.new(0.55, 0, 0, 56), Enum.Font.Gotham, 10, Color3.fromRGB(255, 195, 60))
+	local epicCount = UI.newText(pityBox, "", UDim2.new(1, -28, 0, 16), UDim2.fromOffset(14, 60), Enum.Font.GothamBold, 10, Color3.fromRGB(210, 150, 255))
+	local legCount = UI.newText(pityBox, "", UDim2.new(1, -28, 0, 16), UDim2.fromOffset(14, 104), Enum.Font.GothamBold, 10, P.Gold)
 	epicCount.TextXAlignment = Enum.TextXAlignment.Left
 	legCount.TextXAlignment = Enum.TextXAlignment.Left
 
 	-- Buttons
-	local summon1 = UI.newTextButton(panel, "X1 SUMMON", UDim2.new(0.5, -18, 0, 54), UDim2.fromOffset(12, 310), Color3.fromRGB(120, 70, 190))
-	local summon10 = UI.newTextButton(panel, "X10 SUMMON", UDim2.new(0.5, -18, 0, 54), UDim2.new(0.5, 6, 0, 310), Color3.fromRGB(150, 45, 165))
-	local goldTip = UI.newText(panel, "", UDim2.new(1, -40, 0, 18), UDim2.new(0, 20, 0, 368), Enum.Font.Gotham, 10, Color3.fromRGB(180, 180, 200))
+	local summon1 = UI.newTextButton(panel, "SUMMON x1", UDim2.new(0.5, -18, 0, 54), UDim2.fromOffset(12, 310), Color3.fromRGB(103, 78, 201))
+	local summon10 = UI.newTextButton(panel, "SUMMON x10", UDim2.new(0.5, -18, 0, 54), UDim2.new(0.5, 6, 0, 310), Color3.fromRGB(205, 122, 57))
+	local goldTip = UI.newText(panel, "", UDim2.new(1, -40, 0, 18), UDim2.new(0, 20, 0, 368), Enum.Font.GothamBold, 10, P.Muted)
 
 	local function doSummon(mode)
 		if busy then return end
@@ -233,16 +259,16 @@ do
 			if pickerFrame then pickerFrame:Destroy(); pickerFrame = nil end
 		end)
 		for _, hero in ipairs(state.Heroes or {}) do
-			local card = UI.newFrame(list, UDim2.new(1, -12, 0, 58), UDim2.new(), Color3.fromRGB(30, 34, 55), 8)
+			local card = UI.newFrame(list, UDim2.new(1, -12, 0, 70), UDim2.new(), P.Panel, 4)
 			local rar = UI.rarityColor(hero.Rarity)
 			local s = UI.heroStats(hero)
-			UI.newFrame(card, UDim2.new(0, 10, 1, -16), UDim2.fromOffset(6, 8), rar, 6)
-			UI.newText(card, hero.Name, UDim2.new(1, -220, 0, 20), UDim2.fromOffset(70, 6), Enum.Font.GothamBold, 12, Color3.fromRGB(240, 240, 250))
+			UI.heroPortrait(card, hero, UDim2.fromOffset(54, 54), UDim2.fromOffset(8, 8), { showRarity = false })
+			UI.newText(card, hero.Name, UDim2.new(1, -190, 0, 20), UDim2.fromOffset(70, 8), Enum.Font.GothamBlack, 12, P.Text)
 			UI.newText(card, string.format("[%s] Lv.%d  POW %d  HP %d", hero.Rarity, hero.Level, s.Power, s.MaxHP),
-				UDim2.new(1, -220, 0, 18), UDim2.fromOffset(70, 28), Enum.Font.Gotham, 10, Color3.fromRGB(190, 195, 215))
+				UDim2.new(1, -190, 0, 18), UDim2.fromOffset(70, 32), Enum.Font.GothamBold, 9, rar)
 			local equipped = inTeam(hero.Uid)
-			local btn = UI.newTextButton(card, equipped and "LEPAS" or "PASANG", UDim2.new(0, 100, 0, 34), UDim2.new(1, -112, 0.5, -17),
-				equipped and Color3.fromRGB(180, 90, 70) or Color3.fromRGB(50, 150, 90))
+			local btn = UI.newTextButton(card, equipped and "LEPAS" or "PASANG", UDim2.new(0, 94, 0, 34), UDim2.new(1, -104, 0.5, -17),
+				equipped and P.Coral or P.Mint)
 			btn.MouseButton1Click:Connect(function()
 				local o, m, u = remotes.EquipHero:InvokeServer(hero.Uid)
 				setStatus(m or "")
@@ -264,16 +290,16 @@ do
 		local team = state.Team or {}
 		for i = 1, gameConfig.TeamLimit do
 			local hero = findHero(team[i])
-			local card = UI.newFrame(teamScroll, UDim2.new(1, -12, 0, 62), UDim2.new(), Color3.fromRGB(30, 34, 55), 10)
+			local card = UI.newFrame(teamScroll, UDim2.new(1, -12, 0, 74), UDim2.new(), P.Panel, 4)
 			card.LayoutOrder = i
 			if hero then
 				local rar = UI.rarityColor(hero.Rarity)
 				local s = UI.heroStats(hero)
-				UI.newFrame(card, UDim2.new(0, 10, 1, -18), UDim2.fromOffset(6, 9), rar, 6)
-				UI.newText(card, hero.Name, UDim2.new(1, -180, 0, 20), UDim2.fromOffset(70, 8), Enum.Font.GothamBlack, 12, Color3.fromRGB(240, 240, 250))
+				UI.heroPortrait(card, hero, UDim2.fromOffset(58, 58), UDim2.fromOffset(8, 8), { showRarity = false })
+				UI.newText(card, hero.Name, UDim2.new(1, -160, 0, 20), UDim2.fromOffset(74, 10), Enum.Font.GothamBlack, 12, P.Text)
 				UI.newText(card, string.format("[%s] Lv.%d  POW %d  HP %d", hero.Rarity, hero.Level, s.Power, s.MaxHP),
-					UDim2.new(1, -180, 0, 18), UDim2.fromOffset(70, 30), Enum.Font.Gotham, 10, Color3.fromRGB(190, 195, 215))
-				UI.newText(card, "SLOT " .. i, UDim2.new(0, 60, 0, 16), UDim2.new(1, -70, 0, 8), Enum.Font.Gotham, 9, Color3.fromRGB(130, 135, 155))
+					UDim2.new(1, -160, 0, 18), UDim2.fromOffset(74, 36), Enum.Font.GothamBold, 9, rar)
+				UI.newText(card, "SLOT " .. i, UDim2.new(0, 60, 0, 16), UDim2.new(1, -70, 0, 8), Enum.Font.GothamBlack, 9, P.Gold)
 			else
 				UI.newText(card, "SLOT " .. i .. " — KOSONG", UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), Enum.Font.GothamBold, 13, Color3.fromRGB(140, 145, 165))
 			end
@@ -299,20 +325,19 @@ do
 			local xpNeed = UI.xpNeeded(hero.Level)
 			local equipped = inTeam(hero.Uid)
 
-			local card = UI.newFrame(heroesScroll, UDim2.new(1, -12, 0, 150), UDim2.new(), Color3.fromRGB(30, 34, 55), 10)
-			UI.newFrame(card, UDim2.new(0, 10, 0, 10), UDim2.fromOffset(6, 6), rar, 5)
-			UI.newText(card, hero.Name, UDim2.new(1, -20, 0, 20), UDim2.fromOffset(20, 8), Enum.Font.GothamBlack, 13, Color3.fromRGB(240, 240, 250))
-			UI.newText(card, string.format("[%s]  Lv.%d", hero.Rarity, hero.Level), UDim2.new(0.5, 0, 0, 16), UDim2.new(0.5, 0, 0, 8), Enum.Font.GothamBold, 11, rar)
-			UI.newText(card, string.format("Role: %s", def and def.Role or "-"), UDim2.new(1, -20, 0, 16), UDim2.fromOffset(20, 30), Enum.Font.Gotham, 10, Color3.fromRGB(180, 185, 205))
-			UI.newText(card, string.format("POW %d    HP %d", s.Power, s.MaxHP), UDim2.new(1, -20, 0, 18), UDim2.fromOffset(20, 48), Enum.Font.GothamBold, 12, Color3.fromRGB(160, 220, 175))
+			local card = UI.newFrame(heroesScroll, UDim2.new(1, -12, 0, 158), UDim2.new(), P.Panel, 4)
+			UI.heroPortrait(card, hero, UDim2.fromOffset(84, 84), UDim2.fromOffset(10, 12), { showRarity = true, strokeThickness = 3 })
+			UI.newText(card, hero.Name, UDim2.new(1, -116, 0, 22), UDim2.fromOffset(104, 10), Enum.Font.GothamBlack, 14, P.Text)
+			UI.newText(card, string.format("Lv.%d • %s", hero.Level, def and def.Role or "-"), UDim2.new(1, -116, 0, 16), UDim2.fromOffset(104, 34), Enum.Font.GothamBold, 10, rar)
+			UI.newText(card, string.format("POWER %d    HP %d", s.Power, s.MaxHP), UDim2.new(1, -116, 0, 18), UDim2.fromOffset(104, 54), Enum.Font.GothamBlack, 11, P.Mint)
 
-			local xpBg = UI.newFrame(card, UDim2.new(1, -40, 0, 10), UDim2.fromOffset(20, 70), Color3.fromRGB(45, 48, 70), 5)
+			local xpBg = UI.newFrame(card, UDim2.new(1, -124, 0, 10), UDim2.fromOffset(104, 78), P.Ink, 2)
 			local xpFill = UI.newFrame(xpBg, UDim2.new(math.min(1, hero.Exp / math.max(1, xpNeed)), 0, 1, 0), UDim2.fromScale(0, 0), Color3.fromRGB(115, 190, 120), 5)
-			UI.newText(card, string.format("EXP %d/%d", hero.Exp, xpNeed), UDim2.new(0.5, 0, 0, 14), UDim2.new(0.5, 0, 0, 84), Enum.Font.Gotham, 9, Color3.fromRGB(150, 190, 150))
+			UI.newText(card, string.format("EXP %d/%d", hero.Exp, xpNeed), UDim2.new(1, -124, 0, 14), UDim2.fromOffset(104, 90), Enum.Font.GothamBold, 9, P.Muted)
 
-			local equipBtn = UI.newTextButton(card, equipped and "LEPAS DARI TIM" or "PASANG KE TIM", UDim2.new(0.5, -14, 0, 36), UDim2.fromOffset(14, 104),
-				equipped and Color3.fromRGB(180, 90, 70) or Color3.fromRGB(50, 150, 90))
-			local sellBtn = UI.newTextButton(card, "JUAL  " .. (gameConfig.SellPrices[hero.Rarity] or 0) .. " G", UDim2.new(0.5, -12, 0, 36), UDim2.new(0.5, -2, 0, 104), Color3.fromRGB(130, 60, 60))
+			local equipBtn = UI.newTextButton(card, equipped and "LEPAS TIM" or "PASANG TIM", UDim2.new(0.5, -14, 0, 36), UDim2.fromOffset(14, 112),
+				equipped and P.Coral or P.Mint)
+			local sellBtn = UI.newTextButton(card, "JUAL  " .. (gameConfig.SellPrices[hero.Rarity] or 0) .. " G", UDim2.new(0.5, -12, 0, 36), UDim2.new(0.5, -2, 0, 112), Color3.fromRGB(147, 72, 92))
 			local confirm = false
 
 			equipBtn.MouseButton1Click:Connect(function()

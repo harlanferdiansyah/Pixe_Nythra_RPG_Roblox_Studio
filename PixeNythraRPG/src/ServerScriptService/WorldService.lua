@@ -14,6 +14,8 @@ function WorldService.build()
 	Lighting.EnvironmentSpecularScale = 0.35
 	Lighting.Ambient = Color3.fromRGB(115, 125, 155)
 	Lighting.OutdoorAmbient = Color3.fromRGB(135, 145, 175)
+	Lighting.FogColor = Color3.fromRGB(43, 35, 72)
+	Lighting.FogEnd = 420
 
 	local old = Workspace:FindFirstChild("NythraWorld")
 	if old then old:Destroy() end
@@ -70,6 +72,13 @@ function WorldService.build()
 	spawn.Parent = world
 	label(spawn, "PIXE NYTHRA — SUMMON SAGA", Color3.fromRGB(255, 215, 120))
 
+	-- Gerbang dan lentera kubus: nuansa pixel-fantasy orisinal.
+	for _, x in ipairs({ -10, 10 }) do
+		block("Moon Gate", Vector3.new(3, 15, 3), Vector3.new(x, 7, -18), Color3.fromRGB(65, 55, 105), Enum.Material.Slate)
+		block("Moon Gate Glow", Vector3.new(1, 4, 1), Vector3.new(x, 14, -18), Color3.fromRGB(255, 205, 92), Enum.Material.Neon)
+	end
+	block("Moon Gate Top", Vector3.new(24, 3, 3), Vector3.new(0, 14, -18), Color3.fromRGB(65, 55, 105), Enum.Material.Slate)
+
 	-- Pilar + kristal hias
 	for i = 1, 8 do
 		local angle = (math.pi * 2 / 8) * i
@@ -82,6 +91,9 @@ function WorldService.build()
 	-- ================= PORTAL / PAD =================
 	local summonPad = block("Summon Portal", Vector3.new(12, 1, 12), Vector3.new(-28, 1, 0), Color3.fromRGB(130, 70, 210), Enum.Material.Neon)
 	label(summonPad, "SUMMON ALTAR [GACHA]", Color3.fromRGB(225, 170, 255))
+	block("Starforge Base", Vector3.new(8, 4, 8), Vector3.new(-28, 3, 0), Color3.fromRGB(58, 43, 94), Enum.Material.Slate)
+	local starforge = block("Starforge Crystal", Vector3.new(2.2, 7, 2.2), Vector3.new(-28, 8, 0), Color3.fromRGB(171, 113, 255), Enum.Material.Neon)
+	starforge.CFrame = starforge.CFrame * CFrame.Angles(0, math.rad(45), 0)
 
 	local dungeonPad = block("Dungeon Portal", Vector3.new(12, 1, 12), Vector3.new(28, 1, 0), Color3.fromRGB(190, 75, 80), Enum.Material.Neon)
 	label(dungeonPad, "ADVENTURE GATE [ARENA]", Color3.fromRGB(255, 150, 150))

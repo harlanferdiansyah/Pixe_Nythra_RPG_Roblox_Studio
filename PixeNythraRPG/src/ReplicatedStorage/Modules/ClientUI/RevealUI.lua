@@ -32,34 +32,23 @@ local function mountCard(parent, hero, cardW, cardH, small)
 	local accent = rar and rar.Color or Color3.fromRGB(185, 190, 200)
 	local heroColor = def and def.Color or accent
 
-	local holder = Instance.new("Frame")
-	holder.Size = UDim2.fromOffset(cardW, cardH)
-	holder.Position = UDim2.new(0.5, -cardW / 2, 0.5, -cardH / 2)
-	holder.BackgroundColor3 = accent
-	holder.BorderSizePixel = 0
-	holder.Parent = parent
-	local stroke = Instance.new("UIStroke")
-	stroke.Thickness = 3
-	stroke.Color = accent
-	stroke.Parent = holder
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, 12)
-	c.Parent = holder
+	local holder = UI.newFrame(parent, UDim2.fromOffset(cardW, cardH), UDim2.new(0.5, -cardW / 2, 0.5, -cardH / 2), UI.Palette.PanelDeep, 4)
+	UI.pixelStroke(holder, accent, 3)
 
-	local inner = UI.newFrame(holder, UDim2.fromOffset(cardW - 8, cardH - 8), UDim2.fromOffset(4, 4), Color3.fromRGB(14, 16, 28), 10)
-	local art = UI.newFrame(inner, UDim2.new(1, -16, 0, 56), UDim2.fromOffset(8, 8), heroColor, 8)
-	local rarityTag = UI.newText(art, "", UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, -2), Enum.Font.GothamBlack, 13, accent)
+	local inner = UI.newFrame(holder, UDim2.fromOffset(cardW - 8, cardH - 8), UDim2.fromOffset(4, 4), UI.Palette.Ink, 3)
+	local art = UI.heroPortrait(inner, hero, UDim2.new(1, -16, 0, small and 54 or 120), UDim2.fromOffset(8, 8), { showRarity = false, strokeThickness = 2 })
+	local rarityTag = UI.newText(art, "", UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, -2), Enum.Font.GothamBlack, 11, accent)
 
 	if small then
 		rarityTag.Text = hero.Rarity:upper()
-		local sname = UI.newText(inner, hero.Name, UDim2.new(1, -12, 0, 20), UDim2.fromOffset(6, 66), Enum.Font.GothamBold, 10, Color3.fromRGB(250, 250, 255))
-		local ssub = UI.newText(inner, "Lv." .. hero.Level .. "  " .. (def and def.Role or ""), UDim2.new(1, -12, 0, 16), UDim2.fromOffset(6, 86), Enum.Font.Gotham, 10, Color3.fromRGB(200, 200, 215))
+		local sname = UI.newText(inner, hero.Name, UDim2.new(1, -12, 0, 20), UDim2.fromOffset(6, 66), Enum.Font.GothamBlack, 10, UI.Palette.Text)
+		local ssub = UI.newText(inner, "Lv." .. hero.Level .. "  " .. (def and def.Role or ""), UDim2.new(1, -12, 0, 16), UDim2.fromOffset(6, 86), Enum.Font.GothamBold, 9, accent)
 	else
 		rarityTag.Text = "[" .. hero.Rarity:upper() .. "]"
-		local name = UI.newText(inner, hero.Name, UDim2.new(1, -16, 0, 26), UDim2.fromOffset(8, 68), Enum.Font.GothamBlack, 13, Color3.fromRGB(250, 250, 255))
+		local name = UI.newText(inner, hero.Name, UDim2.new(1, -16, 0, 26), UDim2.fromOffset(8, 136), Enum.Font.GothamBlack, 13, UI.Palette.Text)
 		name.TextWrapped = true
 		local sub = UI.newText(inner, "Lv." .. hero.Level .. "  •  " .. (def and def.Role or "-"),
-			UDim2.new(1, -16, 0, 22), UDim2.fromOffset(8, 96), Enum.Font.Gotham, 11, Color3.fromRGB(200, 200, 215))
+			UDim2.new(1, -16, 0, 22), UDim2.fromOffset(8, 164), Enum.Font.GothamBold, 11, accent)
 	end
 
 	-- Animasi masuk
@@ -77,11 +66,11 @@ function Reveal.show(parent, heroes, onClose)
 	if activeOverlay then Reveal.close() end
 	local instant = false
 
-	local overlay = UI.newFrame(parent, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), Color3.fromRGB(8, 9, 16))
+	local overlay = UI.newFrame(parent, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), UI.Palette.Ink)
 	overlay.ZIndex = 40
 	overlay.Visible = true
 
-	local title = UI.newText(overlay, "SUMMON REVEAL", UDim2.new(1, 0, 0, 46), UDim2.fromOffset(0, 14), Enum.Font.GothamBlack, 24, Color3.fromRGB(255, 215, 120))
+	local title = UI.newText(overlay, "STARFORGE REVEAL", UDim2.new(1, 0, 0, 46), UDim2.fromOffset(0, 14), Enum.Font.GothamBlack, 24, UI.Palette.Gold)
 
 	local count = #heroes
 	local single = count <= 1

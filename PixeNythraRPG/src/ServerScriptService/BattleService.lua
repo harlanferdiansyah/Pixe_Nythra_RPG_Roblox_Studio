@@ -153,11 +153,18 @@ local function spawnUnit(kind, def, level, position, folder, nameOverride)
 		unit.SkillMult = def.SkillMult or Config.SkillMultDefault
 		local visor = makePart("visor", Vector3.new(1.1, 0.5, 1.1), position + Vector3.new(0, 1.15, 0), Color3.fromRGB(18, 20, 32), folder)
 		unit.Visor = visor
+		local crown = makePart("hero_crown", Vector3.new(1.15, 0.26, 1.15), position + Vector3.new(0, 1.88, 0), color:Lerp(Color3.new(1, 1, 1), 0.3), folder)
+		local body = makePart("hero_body", Vector3.new(2.05, 1.05, 1.55), position + Vector3.new(0, -0.9, 0), color:Lerp(Color3.fromRGB(25, 24, 42), 0.28), folder)
+		unit.Crown = crown
+		unit.Body = body
 	else
 		unit.Power = math.floor(def.BasePower * Config.EnemyPowerFactor(level))
 		unit.MaxHP = math.floor(def.BaseHP * Config.EnemyHpFactor(level))
 		unit.HP = unit.MaxHP
 		unit.AtkInterval = 1.5
+		local hornLeft = makePart("monster_horn", Vector3.new(0.42, 0.9, 0.42), position + Vector3.new(-0.72, 1.72, 0), color:Lerp(Color3.new(1, 1, 1), 0.25), folder)
+		local hornRight = makePart("monster_horn", Vector3.new(0.42, 0.9, 0.42), position + Vector3.new(0.72, 1.72, 0), color:Lerp(Color3.new(1, 1, 1), 0.25), folder)
+		unit.Horns = { hornLeft, hornRight }
 	end
 
 	unit.NameLabel = makeTextBillboard(unit.DisplayName, color, UDim2.fromOffset(150, 22), Vector3.new(0, 3.6, 0), root)
@@ -196,6 +203,9 @@ local function killUnit(unit)
 	if not unit.Alive then return end
 	unit.Alive = false
 	if unit.Visor and unit.Visor.Parent then unit.Visor:Destroy() end
+	if unit.Crown and unit.Crown.Parent then unit.Crown:Destroy() end
+	if unit.Body and unit.Body.Parent then unit.Body:Destroy() end
+	for _, horn in ipairs(unit.Horns or {}) do if horn.Parent then horn:Destroy() end end
 	local tween = TweenService:Create(unit.Root, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.zero })
 	tween:Play()
 	tween.Completed:Connect(function()
