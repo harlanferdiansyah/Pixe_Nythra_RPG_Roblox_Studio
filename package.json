@@ -4,7 +4,7 @@
   "private": true,
   "description": "Wrapper npm untuk proyek Rojo Roblox (Pixe Nythra Summon Saga). Not a web project — dev = rojo serve.",
   "scripts": {
-    "dev": "rojo serve PixeNythraRPG/default.project.json",
+    "dev": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev.ps1",
     "build": "rojo build PixeNythraRPG/default.project.json --output PixeNythraRPG/PixeNythraSummonSaga.rbxlx",
     "build:ps1": "powershell -ExecutionPolicy Bypass -File PixeNythraRPG/build.ps1"
   }
